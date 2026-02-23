@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MS Office 60 MCQ Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+margin:0;
+font-family:Segoe UI;
+background:linear-gradient(135deg,#1e3c72,#2a5298);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+color:white;
+}
+
+.box{
+width:95%;
+max-width:650px;
+background:rgba(255,255,255,0.1);
+padding:20px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.4);
+}
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:none;
+border-radius:8px;
+}
+
+button{
+margin-top:10px;
+padding:10px;
+width:100%;
+border:none;
+border-radius:8px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.option{
+margin:8px 0;
+padding:10px;
+background:rgba(255,255,255,0.2);
+border-radius:8px;
+cursor:pointer;
+}
+
+.option:hover{
+background:rgba(255,255,255,0.4);
+}
+
+.correct{background:green !important;}
+.wrong{background:red !important;}
+
+.progress-bar{
+height:8px;
+background:rgba(255,255,255,0.3);
+border-radius:5px;
+margin-bottom:10px;
+}
+
+.progress{
+height:8px;
+background:#00ffcc;
+width:0%;
+border-radius:5px;
+}
+
+.timer{
+margin-bottom:10px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="box" id="loginPage">
+<h2>Login First</h2>
+<input type="text" id="username" placeholder="Enter Username">
+<input type="password" id="password" placeholder="Enter Password">
+<button onclick="login()">Login</button>
+<p id="error" style="color:red;"></p>
+</div>
+
+<!-- QUIZ PAGE -->
+<div class="box" id="quizPage" style="display:none;">
+
+<div class="progress-bar">
+<div class="progress" id="progress"></div>
+</div>
+
+<div class="timer">Time Left: <span id="time">15</span>s</div>
+
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button onclick="nextQuestion()">Next</button>
+<button onclick="restartQuiz()">Restart</button>
+
+<h3 id="score"></h3>
+
+</div>
+
+<script>
+
+// LOGIN FUNCTION
+function login(){
+let user=document.getElementById("username").value;
+let pass=document.getElementById("password").value;
+
+if(user==="admin001" && pass==="001"){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("quizPage").style.display="block";
+loadQuestion();
+}else{
+document.getElementById("error").innerText="Invalid Username or Password!";
+}
+}
+
+// QUIZ DATA
+const quiz = [
+{q:"1. MS Word is a type of?",o:["Word Processor","Spreadsheet","Database","Presentation"],a:0},
+{q:"2. Shortcut to save file in Word?",o:["Ctrl+S","Ctrl+P","Ctrl+C","Ctrl+X"],a:0},
+{q:"3. Excel is mainly used for?",o:["Data Calculation","Typing Letters","Video Editing","Drawing"],a:0},
+{q:"4. Formula in Excel starts with?",o:["=","+","-","*"],a:0},
+{q:"5. PowerPoint is used for?",o:["Presentation","Database","Spreadsheet","Programming"],a:0},
+{q:"6. Default extension of Word 2016?",o:[".docx",".xls",".ppt",".txt"],a:0},
+{q:"7. Excel file extension?",o:[".xlsx",".docx",".pptx",".pdf"],a:0},
+{q:"8. PowerPoint file extension?",o:[".pptx",".docx",".xlsx",".jpg"],a:0},
+{q:"9. SUM function does?",o:["Addition","Subtraction","Division","Multiplication"],a:0},
+{q:"10. MAX function returns?",o:["Largest Value","Smallest Value","Average","Sum"],a:0},
+{q:"11. MIN function returns?",o:["Smallest Value","Largest Value","Sum","Count"],a:0},
+{q:"12. COUNT function counts?",o:["Numbers","Text","Images","Slides"],a:0},
+{q:"13. Ribbon is located at?",o:["Top","Bottom","Left","Right"],a:0},
+{q:"14. Bold shortcut?",o:["Ctrl+B","Ctrl+I","Ctrl+U","Ctrl+Z"],a:0},
+{q:"15. Italic shortcut?",o:["Ctrl+I","Ctrl+B","Ctrl+U","Ctrl+S"],a:0},
+{q:"16. Underline shortcut?",o:["Ctrl+U","Ctrl+B","Ctrl+I","Ctrl+P"],a:0},
+{q:"17. Print shortcut?",o:["Ctrl+P","Ctrl+S","Ctrl+O","Ctrl+N"],a:0},
+{q:"18. New document shortcut?",o:["Ctrl+N","Ctrl+O","Ctrl+S","Ctrl+P"],a:0},
+{q:"19. Open file shortcut?",o:["Ctrl+O","Ctrl+S","Ctrl+P","Ctrl+N"],a:0},
+{q:"20. Copy shortcut?",o:["Ctrl+C","Ctrl+X","Ctrl+V","Ctrl+Z"],a:0},
+{q:"21. Paste shortcut?",o:["Ctrl+V","Ctrl+C","Ctrl+X","Ctrl+A"],a:0},
+{q:"22. Cut shortcut?",o:["Ctrl+X","Ctrl+C","Ctrl+V","Ctrl+Z"],a:0},
+{q:"23. Undo shortcut?",o:["Ctrl+Z","Ctrl+Y","Ctrl+X","Ctrl+C"],a:0},
+{q:"24. Redo shortcut?",o:["Ctrl+Y","Ctrl+Z","Ctrl+C","Ctrl+X"],a:0},
+{q:"25. Slide show shortcut?",o:["F5","F1","F2","F3"],a:0},
+{q:"26. Header & Footer option is in?",o:["Insert Tab","Home Tab","Review Tab","View Tab"],a:0},
+{q:"27. Page orientation option?",o:["Layout","Insert","Home","Review"],a:0},
+{q:"28. Excel row number starts from?",o:["1","0","A","10"],a:0},
+{q:"29. Excel column name starts from?",o:["A","1","0","AA1"],a:0},
+{q:"30. Chart option in Excel?",o:["Insert Tab","Home Tab","Data Tab","Review Tab"],a:0},
+{q:"31. Spell check shortcut?",o:["F7","F5","F2","F1"],a:0},
+{q:"32. Word count option in?",o:["Review Tab","Insert Tab","Home Tab","Layout"],a:0},
+{q:"33. Find shortcut?",o:["Ctrl+F","Ctrl+H","Ctrl+G","Ctrl+K"],a:0},
+{q:"34. Replace shortcut?",o:["Ctrl+H","Ctrl+F","Ctrl+G","Ctrl+L"],a:0},
+{q:"35. Insert picture option?",o:["Insert Tab","Home Tab","View Tab","Data Tab"],a:0},
+{q:"36. Alignment options are in?",o:["Home Tab","Insert Tab","Review","Data"],a:0},
+{q:"37. Merge cells option in Excel?",o:["Home Tab","Data Tab","Review","View"],a:0},
+{q:"38. Freeze Panes in?",o:["View Tab","Home Tab","Insert","Review"],a:0},
+{q:"39. Page Break option?",o:["Layout Tab","Insert","Review","Home"],a:0},
+{q:"40. Slide transition in?",o:["Transitions Tab","Insert","Home","Review"],a:0},
+{q:"41. Animation option?",o:["Animations Tab","Home","Insert","Data"],a:0},
+{q:"42. Insert table option?",o:["Insert Tab","Home","Review","Layout"],a:0},
+{q:"43. Zoom option in?",o:["View Tab","Insert","Home","Review"],a:0},
+{q:"44. Excel formula bar shows?",o:["Formula","Chart","Slide","Picture"],a:0},
+{q:"45. Default alignment of text in Word?",o:["Left","Right","Center","Justify"],a:0},
+{q:"46. Default alignment of numbers in Excel?",o:["Right","Left","Center","Top"],a:0},
+{q:"47. Database software in MS Office?",o:["Access","Word","Excel","PowerPoint"],a:0},
+{q:"48. Slide master option in?",o:["View Tab","Home","Insert","Review"],a:0},
+{q:"49. Comment option in Word?",o:["Review Tab","Home","Insert","Data"],a:0},
+{q:"50. Hyperlink shortcut?",o:["Ctrl+K","Ctrl+L","Ctrl+H","Ctrl+J"],a:0},
+{q:"51. AutoSum shortcut?",o:["Alt+=","Ctrl+=","Shift+=","F5"],a:0},
+{q:"52. Insert new slide shortcut?",o:["Ctrl+M","Ctrl+N","Ctrl+S","Ctrl+L"],a:0},
+{q:"53. Page number option?",o:["Insert Tab","Home","Review","Data"],a:0},
+{q:"54. Sort option in Excel?",o:["Data Tab","Insert","Review","Home"],a:0},
+{q:"55. Filter option in Excel?",o:["Data Tab","Insert","Review","Layout"],a:0},
+{q:"56. Slide layout option?",o:["Home Tab","Insert","Review","View"],a:0},
+{q:"57. Footer option?",o:["Insert Tab","Home","Data","View"],a:0},
+{q:"58. Protect sheet option?",o:["Review Tab","Home","Insert","Layout"],a:0},
+{q:"59. Mail Merge option?",o:["Mailings Tab","Home","Insert","Review"],a:0},
+{q:"60. MS Office developed by?",o:["Microsoft","Google","Apple","IBM"],a:0}
+];
+
+let current=0;
+let score=0;
+let time=15;
+let timer;
+
+function startTimer(){
+time=15;
+document.getElementById("time").innerText=time;
+timer=setInterval(()=>{
+time--;
+document.getElementById("time").innerText=time;
+if(time<=0){
+clearInterval(timer);
+nextQuestion();
+}
+},1000);
+}
+
+function loadQuestion(){
+clearInterval(timer);
+startTimer();
+
+document.getElementById("progress").style.width=((current/quiz.length)*100)+"%";
+document.getElementById("question").innerText=quiz[current].q;
+
+let html="";
+quiz[current].o.forEach((opt,i)=>{
+html+=`<div class="option" onclick="checkAnswer(${i},this)">${opt}</div>`;
+});
+document.getElementById("options").innerHTML=html;
+}
+
+function checkAnswer(index,element){
+clearInterval(timer);
+let options=document.querySelectorAll(".option");
+
+if(index===quiz[current].a){
+element.classList.add("correct");
+score++;
+}else{
+element.classList.add("wrong");
+options[quiz[current].a].classList.add("correct");
+}
+}
+
+function nextQuestion(){
+current++;
+if(current<quiz.length){
+loadQuestion();
+}else{
+finishQuiz();
+}
+}
+
+function finishQuiz(){
+document.getElementById("question").innerText="Quiz Finished!";
+document.getElementById("options").innerHTML="";
+document.getElementById("score").innerText="Your Score: "+score+"/60";
+document.getElementById("progress").style.width="100%";
+clearInterval(timer);
+}
+
+function restartQuiz(){
+current=0;
+score=0;
+document.getElementById("score").innerText="";
+loadQuestion();
+}
+
+</script>
+
+</body>
+</html>
